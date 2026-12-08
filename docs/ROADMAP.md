@@ -1,0 +1,94 @@
+# Delivery Plus Türkiye — Yol Haritası
+
+Hedef: Delivery Plus platformunu (upstream: [Delivery-Plus0/delivery-plus](https://github.com/Delivery-Plus0/delivery-plus),
+MIT) Türkiye'de bir Yemeksepeti/Getir tarzı pazaryerine dönüştürmek. Depo düzeni:
+
+| Dizin | Ne | Kaynak |
+| --- | --- | --- |
+| `backend/` | 12 NestJS mikroservisi + gateway; `turkey-launch` dalında Türkiye uyarlaması | upstream klonu + bizim dalımız |
+| `admin-app/` | Türkçe-öncelikli personel konsolu (upstream'inki kapalı kaynak olduğundan sıfırdan bizde) | yeni |
+| `restaurant-app/`, `customer-app/`, `driver-app/` | Uygulamalar; Türkçe yerelleştirme bekliyor | upstream klonları |
+| `docs/` | Bu plan ve kararlar | bizim |
+
+Upstream ile uyum stratejisi: `backend/` kendi dalında (`turkey-launch`) ilerler; upstream
+`dev` dalından periyodik rebase/merge alınır. Uygulama klonları önce dokunulmaz kalır, kendi
+`turkey-launch` dalları iş başladığında açılır.
+
+## Durum (2026-12-08)
+
+**Bitti (admin-app v0):** Türkçe/İngilizce i18n (Türkçe varsayılan, kapsam testli), personel girişi
+(appId: admin, admin-dışı rolü reddet), 6 modüllü konsol: Panel (kuyruk sayaçları), Restoranlar
+(kuyruk + filtreler + detay + onay/red/geri al/askı/yeniden aç/telefon göster), Kuryeler (kuyrukta
+onay/red + filtreler), Siparişler (durum grupları), Kişiler (rol/durum filtreleri), Denetim kaydı.
+Aynı UI kit'i restoran uygulamasından devralır; admin API sözleşmesi `backend/docs/openapi/admin.json`.
+
+## Faz 1 — Backend yerelleştirmesi (EGP → TRY, Kahire → Europe/Istanbul)
+
+1. Para birimi: `order-service` (totalAmount, deliveryFee…), `cart-service` (checkout ücreti),
+   `payment-service` (tutarlar) ve tohumlarda (seeds) EGP → TRY. `shared` içinde `Currency` tipi.
+2. Saat dilimi: "Cairo day" hesapları (günlük sipariş raporu, ehliyet bitiş kontrolü) → `Europe/Istanbul`.
+3. Yer kimlikleri: restoran başvurusundaki Mısır alanları — `taxCardNumber` → VKN/vergi levhası,
+   `commercialRegistrationNumber` → ticaret sicil numarası; telefon doğrulaması `EG` öneki → `TR`
+   (+90, operatör önekleri 5xx); `StaffUserView` gibi tiplere yansıt.
+4. Bildirimler: `notification-service` ileti anahtarlarına `tr` ekle (AR/EN örüntüsü aynı).
+5. E-posta (SES AR/EN multipart) şablonlarına TR ekle; varsayılan yerel ayar `tr` yap.
+
+## Faz 2 — Ödeme altyapısı: simülatörden iyzipico'ya
+
+Upstream yol haritasındaki #223 (PaymentProvider portu) + #224 (gerçek sağlayıcı) Türkiye'ye
+uyarlanır; ayrıntılı tasarım: [`DECISIONS.md`](./DECISIONS.md) Ödeme bölümü.
+
+1. `payment-service` içinde `PaymentProvider` portu: `createPayment`, `verify3DS/callback`,
+   `refund`, `webhook doğrulama`; simülatör `dev/test` dışında tamamen kaldırılır
+   ("var olan altyapıdan arındırma" — upstream zaten production'da simülatörü reddediyor).
+2. **iyzipago** (birincil): `Authorization: IYZWS <apiKey>:<rand>:<hmac-sha256(secret, rand+body)>`
+   imzası; ödeme formu/3D Secure başlatma (`payment/3dsecure/initialize`), callback +
+   `POST /payment/iyzico/webhook` mutabakatı; `basketId = orderId`, TRY, alıcı restoran/müşteri
+   profillerinden. **PayTR** yedek sağlayıcı (iframe token API'si).
+3. Webhook güvenliği: imza doğrulama, tek seferlik işleme (idempotent event id — mevcut outbox
+   altyapısıyla aynı desen), DLQ'ya düşen olaylar için yönetim ekranı (Faz 3).
+4. İade kuralları mevcut `payment-service` durum makinesine bağlanır (compare-and-set korunur).
+5. **Mevzuat**: 3D Secure zorunlu (kart dahil harcamalar), KVKK aydınlatma metni, e-arşiv fatura
+   entegrasyonu için ayrı iş paketi (İzibiz/Paraşüt gibi bir sağlayıcı — pilot dışı bırakılabilir).
+
+## Faz 3 — Admin paneli derinleştirme
+
+Upstream Production 4 API'leri backend'e eklendikçe panele bağlanır (backend işi + panel işi):
+
+1. **Order 360** (#217): sipariş zaman çizelgesi (`order_status_history`), destek aksiyonları
+   (#219: iptal/iade/yeniden dağıt/not) → panelde sipariş detay ekranı.
+2. **Canlı operasyon panosu** (#218): dikkat kuyrukları, takılan siparişler, çevrimiçi kuryeler,
+   canlı harita (Leaflet — kurye konumları tracking-service'te var).
+3. **Finans görünümleri** (#220): günlük dökümler, iadeler, kurye hesap defterleri, CSV dışa aktarma.
+4. **Restoran yönetimi** (#307): yarıçap ayarı, istatistikler, menü gezgini.
+5. **Personel yönetimi** (#216 API'leri hazır): davet akışı, izin değişiklikleri, denetim görüntüleyici.
+6. Sürücü belge görüntüleyici (`POST /drivers/:id/documents/{type}/read-url` — API hazır).
+
+## Faz 4 — Uygulamaların Türkçeleştirilmesi
+
+`customer-app`, `driver-app`, `restaurant-app` her biri için: i18n çekirdeğine `tr` yerel ayarı
+(admin-app'teki gibi; çekirdek `src/i18n/core.ts` ar/en yerine tr/en), dil değiştiricide Türkçe,
+para birimi biçimleme (₺), telefon/adres kalıpları, Readex Pro'ya Türkçe glif kontrolü (Latince
+kümede sorun yok). Restoran uygulaması aynı zamanda `commercialRegistrationNumber`/`taxCardNumber`
+form etiketlerini Türkçe mevzuata göre günceller.
+
+## Faz 5 — Pazaryeri açıkları
+
+Upstream'de olmayan ama pazaryeri için gerekenler (kendi issue'larımız):
+
+1. Teslimat bölgeleri (M2 #209 sadece yarıçap): bölge bazlı görünürlük + bölge bazlı teslimat ücreti.
+2. Restoran çalışma saatleri (restaurant-app'te bile yok).
+3. Menü düzenleme arayüzü (restaurant-app eksikliği: fiyat/ürün/fotoğraf yönetimi).
+4. Komisyon/pazaryer ücreti modeli (#145'te fee-split altyapısı var: platform/kürü/paylaşımı) —
+   pazaryeri ciro modeli buna bağlanır.
+5. Push bildirimleri (#229 upstream planında) — Türkiye'de mobil pazaryeri için kritik.
+
+## Riskler
+
+- Upstream genç (tek geliştiricili, Production 4-9 açık): rebase çatışması riski → küçük,
+  odaklı dallarla çalış, upstream ile haftalık senkron.
+- 12 servis + Kafka operasyon yükü: `delivery-plus-infra` deposu (Terraform/Ansible/Jenkins)
+  referans alınarak Türk sağlayıcısına (ör. kendi VPS/Kubernetes) uyarlanmalı.
+- Ödeme: sağlayıcı sözleşmesi + canlı test gerekir; simülatörden geçişte çift çalıştırma
+  (feature flag) önerilir.
+- KVKK/e-fatura mevzuatı: pilot öncesi hukuk incelemesi.

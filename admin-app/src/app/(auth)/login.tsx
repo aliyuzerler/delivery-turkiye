@@ -1,0 +1,140 @@
+import { router } from 'expo-router';
+import { useRef, useState } from 'react';
+import { StyleSheet, TextInput, View } from 'react-native';
+
+import { AuthFormShell, emailPattern } from '@/components/auth-form-shell';
+import { ThemedText } from '@/components/themed-text';
+import { AppButton } from '@/components/ui/app-button';
+import { FormTextInput } from '@/components/ui/form-text-input';
+import { InlineAlert } from '@/components/ui/inline-alert';
+import { API_BASE_URL } from '@/config/api';
+import { Spacing } from '@/constants/theme';
+import { t } from '@/i18n';
+import { ADMIN_ROLE, loginAdminAccount } from '@/services/auth';
+import { signOut } from '@/services/api';
+import { setSession } from '@/services/session';
+import { describeLoginError } from '@/utils/login-errors';
+
+export default function LoginScreen() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [touched, setTouched] = useState({ email: false, password: false });
+  const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  // State updates land on the next render, so Enter + a tap in quick succession could both pass an
+  // `isSubmitting` check and send two sign-in requests. A ref is checked and set synchronously.
+  const inFlight = useRef(false);
+  const passwordRef = useRef<TextInput>(null);
+
+  const emailError = !email.trim() ? t('Email is required') : !emailPattern.test(email.trim()) ? t('Enter a valid email') : undefined;
+  const passwordError = !password ? t('Password is required') : undefined;
+  const show = (field: keyof typeof touched) => submitted || touched[field];
+
+  async function handleSubmit() {
+    setSubmitted(true);
+    if (emailError || passwordError || inFlight.current) return;
+
+    inFlight.current = true;
+    setError(null);
+    setIsSubmitting(true);
+    try {
+      const auth = await loginAdminAccount({ email: email.trim(), password });
+      if (auth.role !== ADMIN_ROLE) {
+        // The credentials are valid but this app is for staff only; don't keep the session.
+        void signOut(auth.refreshToken);
+        setError(t('This app is for staff only. Sign in with an admin account.'));
+        return;
+      }
+      await setSession(auth.accessToken, auth.refreshToken);
+      router.replace('/dashboard');
+    } catch (caught) {
+      setError(describeLoginError(caught));
+    } finally {
+      inFlight.current = false;
+      setIsSubmitting(false);
+    }
+  }
+
+  /** Editing a field makes the previous error stale. */
+  function edit(setter: (value: string) => void) {
+    return (value: string) => {
+      setter(value);
+      setError(null);
+    };
+  }
+
+  return (
+    <AuthFormShell
+      title={t('Admin sign in')}
+      subtitle={t('Operate the Delivery Plus platform.')}
+      footer={
+        <View>
+          <ThemedText type="small" themeColor="textSecondary" style={{ textAlign: 'center' }}>
+            {t('Staff access only')} — {t('Accounts are created by invitation.')}
+          </ThemedText>
+        </View>
+      }
+    >
+      <FormTextInput
+        testID="login-email"
+        label={t('Email')}
+        icon="mail"
+        value={email}
+        onChangeText={edit(setEmail)}
+        onBlur={() => setTouched((current) => ({ ...current, email: true }))}
+        error={show('email') ? emailError : undefined}
+        placeholder={t('you@example.com')}
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete="email"
+        textContentType="emailAddress"
+        keyboardType="email-address"
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => passwordRef.current?.focus()}
+      />
+      <FormTextInput
+        testID="login-password"
+        ref={passwordRef}
+        label={t('Password')}
+        icon="lock"
+        value={password}
+        onChangeText={edit(setPassword)}
+        onBlur={() => setTouched((current) => ({ ...current, password: true }))}
+        error={show('password') ? passwordError : undefined}
+        placeholder={t('Your password')}
+        secureTextEntry
+        autoComplete="current-password"
+        textContentType="password"
+        returnKeyType="go"
+        onSubmitEditing={() => void handleSubmit()}
+      />
+
+      {error ? (
+        <View style={styles.alert}>
+          <InlineAlert message={error} testID="login-error" />
+        </View>
+      ) : null}
+
+      <AppButton testID="login-submit" title={t('Sign in')} onPress={() => void handleSubmit()} loading={isSubmitting} />
+
+      {__DEV__ ? (
+        // Development builds only: the dev (:3000) and E2E (:3100) backends have different accounts.
+        <ThemedText type="small" themeColor="textSecondary" style={styles.devHint} testID="login-api-hint">
+          API: {API_BASE_URL}
+        </ThemedText>
+      ) : null}
+    </AuthFormShell>
+  );
+}
+
+const styles = StyleSheet.create({
+  alert: {
+    marginBottom: Spacing.three,
+  },
+  devHint: {
+    marginTop: Spacing.two,
+    textAlign: 'center',
+  },
+});

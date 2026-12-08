@@ -1,0 +1,17 @@
+# Upstream'e bağlı yerel çalışma klonları — kendi depolarında sürdürülür.
+# Backend: hesap fork'unda (turkey-launch); uygulamalar: Faz 4'e kadar upstream'te.
+/backend/
+/restaurant-app/
+/customer-app/
+/driver-app/
+
+# Derleme ve bağımlılık çıktıları
+node_modules/
+dist/
+.expo/
+web-build/
+*.log
+
+# Ortam ve gizli bilgiler
+.env
+.env.local
