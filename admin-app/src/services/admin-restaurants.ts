@@ -45,8 +45,8 @@ export type StaffRestaurantApplication = {
   approvedAt: string | null;
   approvalNote: string | null;
   legalName: string;
-  commercialRegistrationNumber: string | null;
-  taxCardNumber: string | null;
+  tradeRegistryNumber: string | null;
+  vkn: string | null;
   contactPhone: string | null;
   lastReview: RestaurantReview | null;
   ownerId: string;

@@ -22,7 +22,14 @@ Upstream ile uyum stratejisi: `backend/` kendi dalında (`turkey-launch`) ilerle
 onay/red + filtreler), Siparişler (durum grupları), Kişiler (rol/durum filtreleri), Denetim kaydı.
 Aynı UI kit'i restoran uygulamasından devralır; admin API sözleşmesi `backend/docs/openapi/admin.json`.
 
-## Faz 1 — Backend yerelleştirmesi (EGP → TRY, Kahire → Europe/Istanbul)
+## Faz 1 — Backend yerelleştirmesi (EGP → TRY, Kahire → Europe/Istanbul) ✅ 8 Aralık 2026
+
+> **Tamamlandı** — backend fork'unda `turkey-launch` işlemeleri `efd0a14..6625f3e`:
+> +90 telefon doğrulaması (TurkishMobile + TCKN sağlaması), shared `Currency=TRY`,
+> `Europe/Istanbul` (cairoDate→istanbulDate, SQL AT TIME ZONE), `vkn`/`tradeRegistryNumber`
+> (migration 008, telefon kısıtı dahil), bildirim/e-posta varsayılanı tr.
+> Doğrulama: tüm birim testler (shared 202 dâhil) + platform e2e'si uçtan uca geçti
+> (sipariş→TRY ödeme→teslimat→kazanç→iade→görsel).
 
 1. Para birimi: `order-service` (totalAmount, deliveryFee…), `cart-service` (checkout ücreti),
    `payment-service` (tutarlar) ve tohumlarda (seeds) EGP → TRY. `shared` içinde `Currency` tipi.

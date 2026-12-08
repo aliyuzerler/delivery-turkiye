@@ -155,8 +155,8 @@ export default function RestaurantDetailScreen() {
         <Card>
           <ThemedText type="heading">{t('Restaurant application')}</ThemedText>
           <DetailRow label={t('Legal name')} value={application.legalName} />
-          <DetailRow label={t('Commercial registration no.')} value={application.commercialRegistrationNumber} />
-          <DetailRow label={t('Tax card no.')} value={application.taxCardNumber} />
+          <DetailRow label={t('Trade registry no.')} value={application.tradeRegistryNumber} />
+          <DetailRow label={t('Tax identity no. (VKN)')} value={application.vkn} />
           <DetailRow label={t('Cuisines')} value={application.cuisineTags.join(', ')} />
           <DetailRow label={t('Address')} value={application.address} />
           <DetailRow label={t('Delivery radius')} value={t('{km} km', { km: application.deliveryRadiusKm })} />
