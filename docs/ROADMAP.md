@@ -68,10 +68,12 @@ uyarlanır; ayrıntılı tasarım: [`DECISIONS.md`](./DECISIONS.md) Ödeme böl�
 5. **Mevzuat**: 3D Secure zorunlu (kart dahil harcamalar), KVKK aydınlatma metni, e-arşiv fatura
    entegrasyonu için ayrı iş paketi (İzibiz/Paraşüt gibi bir sağlayıcı — pilot dışı bırakılabilir).
 
-> **Faz 3.1 tamamlandı** — `turkey-launch` işlemesi `d1cfe3d`: Order 360 (`order_status_history`
+> **Faz 3.1 + 3.2 tamamlandı** — işlemeler `d1cfe3d` + `750e7de`: Order 360 (`order_status_history`
 > göçü, aktörlü çizelge, destek aksiyonları iptal/iade/yeniden dağıt/not — hepsi `support.act` +
 > gerekçeli + denetimli; delivery'de requeue iç ucu; payment admin uzayı; panelde `order/[id]`
-> detay ekranı). Tam e2e + duman yeniden geçti.
+> detay ekranı) + canlı operasyon panosu (`GET /admin/deliveries/ops/board`, `ops.read`: dikkat
+> kuyrukları + eşik bayrakları, yol, mutfak, çevrimiçi kuryeler, canlı konumlar — panelde
+> Operasyonlar sekmesi, SVG konum haritası, 10 sn yenileme). Tam e2e + duman yeniden geçti.
 
 ## Faz 3 — Admin paneli derinleştirme
 
@@ -79,8 +81,8 @@ Upstream Production 4 API'leri backend'e eklendikçe panele bağlanır (backend 
 
 1. ~~**Order 360** (#217): sipariş zaman çizelgesi (`order_status_history`), destek aksiyonları
    (#219: iptal/iade/yeniden dağıt/not) → panelde sipariş detay ekranı.~~ ✅ d1cfe3d
-2. **Canlı operasyon panosu** (#218): dikkat kuyrukları, takılan siparişler, çevrimiçi kuryeler,
-   canlı harita (Leaflet — kurye konumları tracking-service'te var).
+2. ~~**Canlı operasyon panosu** (#218): dikkat kuyrukları, takılan siparişler, çevrimiçi kuryeler,
+   canlı harita (Leaflet — kurye konumları tracking-service'te var).~~ ✅ 750e7de
 3. **Finans görünümleri** (#220): günlük dökümler, iadeler, kurye hesap defterleri, CSV dışa aktarma.
 4. **Restoran yönetimi** (#307): yarıçap ayarı, istatistikler, menü gezgini.
 5. **Personel yönetimi** (#216 API'leri hazır): davet akışı, izin değişiklikleri, denetim görüntüleyici.
