@@ -209,6 +209,30 @@ async function request<T>(path: string, options: RequestInit = {}, authRequired 
   return (payload as T) ?? (undefined as T);
 }
 
+/** #220: a text payload (CSV) with the same auth and error handling as JSON requests. */
+export async function apiGetText(path: string, authRequired = false): Promise<string> {
+  const headers = new Headers({ Accept: 'text/csv' });
+  if (authRequired) {
+    const token = getSessionSnapshot().session?.token;
+    if (!token) {
+      throw new ApiError(401, 'Unauthorized', t('Please sign in again.'));
+    }
+    headers.set('Authorization', `Bearer ${token}`);
+  }
+  const response = await send(buildUrl(path), { method: 'GET', headers });
+  const text = await response.text();
+  if (!response.ok) {
+    let message = text;
+    try {
+      message = (JSON.parse(text) as { message?: string }).message ?? text;
+    } catch {
+      // düz metin hata gövdesi: olduğu gibi kalır
+    }
+    throw new ApiError(response.status, response.statusText, message || t('Something went wrong.'));
+  }
+  return text;
+}
+
 export async function apiGet<T>(path: string, authRequired = false): Promise<T> {
   return request<T>(path, { method: 'GET' }, authRequired);
 }

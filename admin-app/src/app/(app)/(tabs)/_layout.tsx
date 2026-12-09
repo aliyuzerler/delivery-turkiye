@@ -32,6 +32,7 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="dashboard" options={{ title: t('Dashboard'), tabBarIcon: tabIcon('home'), tabBarButtonTestID: 'tab-dashboard' }} />
       <Tabs.Screen name="ops" options={{ title: t('Operations'), tabBarIcon: tabIcon('location'), tabBarButtonTestID: 'tab-ops' }} />
+      <Tabs.Screen name="finance" options={{ title: t('Finance'), tabBarIcon: tabIcon('wallet'), tabBarButtonTestID: 'tab-finance' }} />
       <Tabs.Screen name="restaurants" options={{ title: t('Restaurants'), tabBarIcon: tabIcon('store'), tabBarButtonTestID: 'tab-restaurants' }} />
       <Tabs.Screen name="drivers" options={{ title: t('Drivers'), tabBarIcon: tabIcon('delivery'), tabBarButtonTestID: 'tab-drivers' }} />
       <Tabs.Screen name="orders" options={{ title: t('Orders'), tabBarIcon: tabIcon('orders'), tabBarButtonTestID: 'tab-orders' }} />
