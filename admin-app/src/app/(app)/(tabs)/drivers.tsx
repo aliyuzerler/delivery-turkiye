@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
+import { router } from 'expo-router';
 
 import { AdminListScreen, CellLines } from '@/components/admin-list-screen';
 import { ReasonDialog } from '@/components/reason-dialog';
@@ -63,6 +64,7 @@ export default function DriversScreen() {
         title={t('Drivers')}
         subtitle={filter === 'queue' ? t('Waiting for review') : undefined}
         testID="drivers"
+        onRowPress={(row) => router.navigate(`/driver/${row.id}`)}
         filters={[
           { key: 'queue', label: t('Waiting for review') },
           { key: 'all', label: t('All verifications') },

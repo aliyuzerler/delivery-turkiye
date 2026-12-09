@@ -68,7 +68,7 @@ uyarlanır; ayrıntılı tasarım: [`DECISIONS.md`](./DECISIONS.md) Ödeme böl�
 5. **Mevzuat**: 3D Secure zorunlu (kart dahil harcamalar), KVKK aydınlatma metni, e-arşiv fatura
    entegrasyonu için ayrı iş paketi (İzibiz/Paraşüt gibi bir sağlayıcı — pilot dışı bırakılabilir).
 
-> **Faz 3.1 + 3.2 + 3.3 + 3.4 + 3.5 tamamlandı** — işlemeler `d1cfe3d` + `750e7de` + Faz 3.3-3.5: Order 360 (`order_status_history`
+> **Faz 3 TAMAMLANDI** (3.1–3.6) — işlemeler `d1cfe3d` + `750e7de` + Faz 3.3-3.6: Order 360 (`order_status_history`
 > göçü, aktörlü çizelge, destek aksiyonları iptal/iade/yeniden dağıt/not — hepsi `support.act` +
 > gerekçeli + denetimli; delivery'de requeue iç ucu; payment admin uzayı; panelde `order/[id]`
 > detay ekranı) + canlı operasyon panosu (`GET /admin/deliveries/ops/board`, `ops.read`: dikkat
@@ -100,7 +100,14 @@ Upstream Production 4 API'leri backend'e eklendikçe panele bağlanır (backend 
 3. **Finans görünümleri** (#220): günlük dökümler, iadeler, kurye hesap defterleri, CSV dışa aktarma.
 4. ~~**Restoran yönetimi** (#307): yarıçap ayarı, istatistikler, menü gezgini.~~ ✅ Faz 3.4
 5. ~~**Personel yönetimi** (#216): davet akışı, izin değişiklikleri, denetim görüntüleyici.~~ ✅ Faz 3.5
-6. Sürücü belge görüntüleyici (`POST /drivers/:id/documents/{type}/read-url` — API hazır).
+6. ~~**Sürücü belge görüntüleyici** (`POST /drivers/:id/documents/{type}/read-url`): panelde
+   sürücü satırı artık tam sayfa açılır (order/restaurant deseni): kimlik/araç/ruhsat süreleri,
+   defter bakiyesi ve puanı, başvuru durumu + son inceleme; belgeler kartı her yüklü belgeyi
+   (tür · sürüm · içerik türü) düğme olarak listeler — dokununca 5 dakikalık okuma bağlantısı
+   tarayıcıda açılır, "her görüntüleme kayıt altındadır" notuyla. Eksik belgeler ayrıca belirtilir.
+   e2e'de mutlu yol: ikinci bir driver-service örneği (`:3014`, `DRIVER_AUTO_VERIFY=false`, aynı
+   DB + kova) üzerinden draft başvuru → presigned yükleme → onay → okuma URL'si geri alınan baytlar
+   bire bir doğrulanır.~~ ✅ Faz 3.6
 
 ## Faz 4 — Uygulamaların Türkçeleştirilmesi
 
