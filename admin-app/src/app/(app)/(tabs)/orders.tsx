@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 
 import { AdminListScreen } from '@/components/admin-list-screen';
@@ -13,6 +14,7 @@ type OrderFilter = 'all' | 'active' | 'completed' | 'cancelled';
 
 /** All orders, grouped by the backend's status groups (#212); q matches a full order id only. */
 export default function OrdersScreen() {
+  const router = useRouter();
   const [filter, setFilter] = useState<OrderFilter>('active');
 
   const key = `admin-orders-${filter}`;
@@ -61,6 +63,7 @@ export default function OrdersScreen() {
       error={list.error}
       onRetry={list.refresh}
       emptyTitle={t('No orders found')}
+      onRowPress={(row) => router.navigate(`/order/${row.id}`)}
     />
   );
 }

@@ -205,6 +205,31 @@ export const appTurkish: Readonly<Record<string, string>> = {
   Customer: 'Müşteri',
   Restaurant: 'Restoran',
   Total: 'Toplam',
+  'Order summary': 'Sipariş özeti',
+  'Delivery fee': 'Teslimat ücreti',
+  'Delivery address': 'Teslimat adresi',
+  Payment: 'Ödeme',
+  'No payment yet': 'Henüz ödeme yok',
+  'Support actions': 'Destek aksiyonları',
+  'Cancel order': 'Siparişi iptal et',
+  'Re-dispatch': 'Yeniden dağıt',
+  Refund: 'İade',
+  'Add note': 'Not ekle',
+  Note: 'Not',
+  Timeline: 'Zaman çizelgesi',
+  System: 'Sistem',
+  Support: 'Destek',
+  'Every support action is recorded with your name and its reason.': 'Her destek aksiyonu adınız ve gerekçesiyle kayda geçer.',
+  'The customer is refunded and the courier is released and compensated. This cannot be undone.':
+    'Müşteriye iade yapılır, kurye serbest bırakılır ve gerekirse tazmin edilir. Bu geri alınamaz.',
+  'The assigned courier is released and the order returns to the dispatch queue for a new courier.':
+    'Atanmış kurye serbest bırakılır, sipariş yeni kurye için dağıtım kuyruğuna döner.',
+  'The whole payment is refunded to the customer through the payment provider.':
+    'Ödemenin tamamı ödeme sağlayıcı üzerinden müşteriye iade edilir.',
+  'Notes stay internal: only staff sees them, on the order timeline.':
+    'Notlar içte kalır: yalnız personel görür, sipariş zaman çizelgesinde.',
+  Refunded: 'İade edildi',
+  'Loading…': 'Yükleniyor…',
 
   // People
   Name: 'Ad',
