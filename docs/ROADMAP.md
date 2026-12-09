@@ -40,7 +40,13 @@ Aynı UI kit'i restoran uygulamasından devralır; admin API sözleşmesi `backe
 4. Bildirimler: `notification-service` ileti anahtarlarına `tr` ekle (AR/EN örüntüsü aynı).
 5. E-posta (SES AR/EN multipart) şablonlarına TR ekle; varsayılan yerel ayar `tr` yap.
 
-## Faz 2 — Ödeme altyapısı: simülatörden iyzipico'ya
+## Faz 2 — Ödeme altyapısı: simülatörden iyzipico'ya (devam ediyor)
+
+> **Faz 2.1+2.2 tamamlandı** — `turkey-launch` işleme `3e559e9`: PaymentProvider portu
+> (charge/3DS/iade/webhook) + SimulatedPaymentProvider (test profiline) + IyzipicoProvider
+> (IYZWSv2 imzası, pazaryeri kalemleri, X-IYZ-SIGNATURE-V3) — 27 yeni çevrimdışı test,
+> platform e2e'si yeniden geçti. Kalan: 2.3 callback/webhook uçları + müşteri akışı,
+> 2.4 alt işyeri (restoran) iyzipico kayıtları.
 
 Upstream yol haritasındaki #223 (PaymentProvider portu) + #224 (gerçek sağlayıcı) Türkiye'ye
 uyarlanır; ayrıntılı tasarım: [`DECISIONS.md`](./DECISIONS.md) Ödeme bölümü.

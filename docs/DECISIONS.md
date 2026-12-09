@@ -33,15 +33,24 @@ yalnızca gerçek sağlayıcı çalışır (simülatör kodu `dev`/`test` profil
 altyapıdan arındırma" isteği bu şekilde karşılanır: EGP simülasyon yolları ve test kancaları
 üretim derlemesinde bulunmaz).
 
-**iyzipico detayları (uygulama sırasında doğrulanmalı):**
-- Kimlik doğrulama: `Authorization: IYZWS apiKey:rand:sign` — `sign = base64(HMAC-SHA256(secret, rand + body))`, rand 8+ karakter.
-- Akış: 3D Secure ödeme başlatma → banka sayfası → callback URL (`payment/iyzico/callback`) →
-  `POST /payment/3dsecure/initialize` sonucu doğrulama → sipariş durumu `CONFIRMED`.
-- `locale: tr`, `currency: TRY` (iyzipico Türkiye'de TRY zorunlu), `basketId: orderId`,
-  buyer/basketItems profilden doldurulur.
-- Webhook/callback doğrulaması + idempotent işleme: mevcut `idempotencyKey` ve outbox desenleri
-  yeniden kullanılır; sağlayıcı olay kimliği deterministik event id ile eşlenir.
-- İade: `POST /payment/refund` (iyzipico) → mevcut refund durum makinesine bağlanır.
+**iyzipico detayları (9 Aralık 2026'da docs.iyzico.com'dan doğrulandı):**
+- Kimlik doğrulama (güncel şema — eski `IYZWS apiKey:rand:sign` değil): `Authorization: IYZWSv2
+  base64("apiKey:<key>&randomKey:<rnd>&signature:<hex>")`; `hex = HMAC-SHA256(secret, rnd + uriPath +
+  body)`; rastgele anahtar ayrıca `x-iyzi-rnd` başlığında. Gövde imzada ham (raw) girer.
+- Akış: 3D Secure başlatma (`POST /payment/3dsecure/initialize` → `threeDSHtmlContent`, banka
+  ekranı) → callback URL → tamamlama (`POST /payment/3dsecure/auth`) → sipariş `CONFIRMED`.
+  Doğrudan pazaryeri ödemesi (`POST /payment/auth`) kart verisi gerektirir; müşteri akışında 3DS zorunlu.
+- Pazaryeri: her `basketItems[]` kalemi `subMerchantKey` + `subMerchantPrice` taşır (restoran =
+  alt işyeri); yanıt `paymentId`, `fraudStatus`, kalem bazlı `itemTransactions[]` verir.
+- `locale: tr`, `currency: TRY` (zorunlu), `basketId: orderId`, buyer TCKN/gsm/ADRES zorunlu alanlar.
+- Webhook: `X-IYZ-SIGNATURE-V3` başlığı; `HMAC-SHA256(secret, secret + iyziEventType + paymentId +
+  paymentConversationId + status)` hex karşılaştırma (Direct biçimi). "Webhook tek başına gerçek
+  kaynağı değildir" — sonuç Payment Query ile teyit edilmeli (mutabakat işi Faz 3).
+- İade: kalem bazlı `POST /payment/refund` (`paymentTransactionId`, önerilen) veya ödeme bazlı
+  `POST /v2/payment/refund`; "zaten iade" yanıtı idempotent tekrar = başarı sayılır.
+- Uygulama (Faz 2.1+2.2, `turkey-launch`): `PaymentProvider` portu + `IyzipicoProvider`
+  (çevrimdışı birim testli) + profil seçimi: üretim varsayılanı iyzipico (anahtar + canlı URL
+  zorlaması), simülatör yalnız dev/test veya kapalı demo (`PAYMENT_SIMULATOR_IN_PRODUCTION`).
 
 **Neden iyzipico:** Türkiye'de pazaryeri (marketplace/alt üye işyeri) modelini doğal destekleyen
 yerleşik PSP; PayTR iframe/iframe-token modeliyle yedek. (Alternatif incelenenler: Stripe —
