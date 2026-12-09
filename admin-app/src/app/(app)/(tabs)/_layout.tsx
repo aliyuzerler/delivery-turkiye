@@ -36,6 +36,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="restaurants" options={{ title: t('Restaurants'), tabBarIcon: tabIcon('store'), tabBarButtonTestID: 'tab-restaurants' }} />
       <Tabs.Screen name="drivers" options={{ title: t('Drivers'), tabBarIcon: tabIcon('delivery'), tabBarButtonTestID: 'tab-drivers' }} />
       <Tabs.Screen name="orders" options={{ title: t('Orders'), tabBarIcon: tabIcon('orders'), tabBarButtonTestID: 'tab-orders' }} />
+      <Tabs.Screen name="staff" options={{ title: t('Staff'), tabBarIcon: tabIcon('user'), tabBarButtonTestID: 'tab-staff' }} />
       <Tabs.Screen name="people" options={{ title: t('People'), tabBarIcon: tabIcon('person'), tabBarButtonTestID: 'tab-people' }} />
       <Tabs.Screen name="audit" options={{ title: t('Audit log'), tabBarIcon: tabIcon('shield'), tabBarButtonTestID: 'tab-audit' }} />
     </Tabs>
