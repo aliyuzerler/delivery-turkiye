@@ -68,7 +68,7 @@ uyarlanır; ayrıntılı tasarım: [`DECISIONS.md`](./DECISIONS.md) Ödeme böl�
 5. **Mevzuat**: 3D Secure zorunlu (kart dahil harcamalar), KVKK aydınlatma metni, e-arşiv fatura
    entegrasyonu için ayrı iş paketi (İzibiz/Paraşüt gibi bir sağlayıcı — pilot dışı bırakılabilir).
 
-> **Faz 3.1 + 3.2 + 3.3 tamamlandı** — işlemeler `d1cfe3d` + `750e7de` + Faz 3.3: Order 360 (`order_status_history`
+> **Faz 3.1 + 3.2 + 3.3 + 3.4 tamamlandı** — işlemeler `d1cfe3d` + `750e7de` + Faz 3.3-3.4: Order 360 (`order_status_history`
 > göçü, aktörlü çizelge, destek aksiyonları iptal/iade/yeniden dağıt/not — hepsi `support.act` +
 > gerekçeli + denetimli; delivery'de requeue iç ucu; payment admin uzayı; panelde `order/[id]`
 > detay ekranı) + canlı operasyon panosu (`GET /admin/deliveries/ops/board`, `ops.read`: dikkat
@@ -85,8 +85,14 @@ Upstream Production 4 API'leri backend'e eklendikçe panele bağlanır (backend 
    canlı harita (Leaflet — kurye konumları tracking-service'te var).~~ ✅ 750e7de
 3. ~~**Finans görünümleri** (#220): günlük dökümler (ciro/komisyon/kurye ödemeleri/iadeler),
    CSV dışa aktarma.~~ ✅ Faz 3.3
+4a. ~~**Restoran yönetimi derinleştirmesi** (#307): `PATCH /admin/restaurants/:id/delivery-radius`
+   (ops.act, denetimli, 0,01–50 km/null), `GET /admin/orders/restaurant-stats/:restaurantId`
+   (7 günlük İstanbul günü satırları + ortalama hazırlama süresi; ciro sipariş günü bazlı etiketiyle),
+   `GET/PATCH /admin/menu/...` (okuma + stokta/dışı kolu, denetimli). Panelde restoran detayına
+   üç bölüm: Son 7 gün, Teslimat yarıçapı, Menü gezgini. Bildirim anahtarı eksik olduğundan
+   sahibe uygulum içi haber yok — yalnızca denetim kaydı (bilinçli tercih, not düşüldü).~~ ✅ Faz 3.4
 3. **Finans görünümleri** (#220): günlük dökümler, iadeler, kurye hesap defterleri, CSV dışa aktarma.
-4. **Restoran yönetimi** (#307): yarıçap ayarı, istatistikler, menü gezgini.
+4. ~~**Restoran yönetimi** (#307): yarıçap ayarı, istatistikler, menü gezgini.~~ ✅ Faz 3.4
 5. **Personel yönetimi** (#216 API'leri hazır): davet akışı, izin değişiklikleri, denetim görüntüleyici.
 6. Sürücü belge görüntüleyici (`POST /drivers/:id/documents/{type}/read-url` — API hazır).
 

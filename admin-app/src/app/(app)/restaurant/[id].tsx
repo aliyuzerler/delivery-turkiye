@@ -10,6 +10,7 @@ import { Card } from '@/components/ui/card';
 import { Dialog } from '@/components/ui/dialog';
 import { ErrorState } from '@/components/ui/state-view';
 import { Screen, ScreenHeader } from '@/components/ui/screen';
+import { FormTextInput } from '@/components/ui/form-text-input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { BrandColors, Spacing } from '@/constants/theme';
 import { t } from '@/i18n';
@@ -19,9 +20,12 @@ import {
   reactivateRestaurant,
   revealRestaurantPhone,
   reviewRestaurant,
+  setRestaurantDeliveryRadius,
   suspendRestaurant,
   undoRestaurantReview,
 } from '@/services/admin-restaurants';
+import { getRestaurantMenu, setMenuItemAvailability } from '@/services/admin-menu';
+import { getRestaurantStats, type RestaurantStats } from '@/services/admin-orders';
 import { formatDateTime } from '@/utils/format';
 
 /** The staff restaurant page (#214): the application, the numbers, the review decisions. */
@@ -41,6 +45,16 @@ export default function RestaurantDetailScreen() {
   const [undoWindow, setUndoWindow] = useState<'APPROVED' | 'REJECTED' | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  // Faz 3.3 / #307: statistics, the radius lever and the menu browser.
+  const stats = useResource(id ? `restaurant-stats-${id}` : null, () => getRestaurantStats(id), { staleTimeMs: 60_000 });
+  const menuBrowser = useResource(id ? `restaurant-menu-${id}` : null, () => getRestaurantMenu(id), { staleTimeMs: 60_000 });
+  const [radiusDraft, setRadiusDraft] = useState<string>('');
+  const [radiusBusy, setRadiusBusy] = useState(false);
+  const [radiusError, setRadiusError] = useState<string | null>(null);
+  const [availabilityTarget, setAvailabilityTarget] = useState<{ id: string; name: string; next: boolean } | null>(null);
+  const [menuBusy, setMenuBusy] = useState(false);
+  const [radiusDialogOpen, setRadiusDialogOpen] = useState(false);
 
   if (resource.isLoading) {
     return (
@@ -185,6 +199,112 @@ export default function RestaurantDetailScreen() {
           </View>
         </Card>
 
+        <Card testID="restaurant-stats">
+          <ThemedText type="heading">{t('Last 7 days')}</ThemedText>
+          {stats.data ? (
+            stats.data.days.length === 0 ? (
+              <ThemedText type="small" themeColor="textSecondary">
+                {t('No orders in this period')}
+              </ThemedText>
+            ) : (
+              <View style={styles.statsTable}>
+                <View style={styles.statsHead}>
+                  <ThemedText type="small" themeColor="textSecondary" style={styles.colDate}>{t('Date')}</ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary" style={styles.colNum}>{t('Orders')}</ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary" style={styles.colNum}>{t('Delivered')}</ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary" style={styles.colNum}>{t('Cancelled')}</ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary" style={styles.colNum}>{t('Revenue')}</ThemedText>
+                </View>
+                {stats.data.days.map((day) => (
+                  <View key={day.date} style={styles.statsRow} testID={`restaurant-stats-day-${day.date}`}>
+                    <ThemedText type="small" style={styles.colDate}>{day.date.slice(5)}</ThemedText>
+                    <ThemedText type="small" style={styles.colNum}>{day.orders}</ThemedText>
+                    <ThemedText type="small" style={styles.colNum}>{day.delivered}</ThemedText>
+                    <ThemedText type="small" style={styles.colNum}>{day.cancelled}</ThemedText>
+                    <ThemedText type="small" style={styles.colNum}>{day.revenue}</ThemedText>
+                  </View>
+                ))}
+                <ThemedText type="small" themeColor="textSecondary" style={styles.prepRow}>
+                  {stats.data.avgPrepSeconds === null
+                    ? t('Average prep time: no data yet')
+                    : t('Average prep time: {n}s', { n: Math.round(stats.data.avgPrepSeconds) })}
+                  {' · '}
+                  {t('Revenue is order-day based')}
+                </ThemedText>
+              </View>
+            )
+          ) : (
+            <ThemedText type="small" themeColor="textSecondary">{t('Loading…')}</ThemedText>
+          )}
+        </Card>
+
+        <Card testID="restaurant-radius">
+          <ThemedText type="heading">{t('Delivery radius')}</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            {t('0.01–50 km; leave empty for the platform default.')}
+          </ThemedText>
+          <View style={styles.radiusRow}>
+            <View style={styles.radiusInput}>
+              <FormTextInput
+                testID="restaurant-radius-input"
+                label={t('Radius (km)')}
+                value={radiusDraft === '' && application.deliveryRadiusKm != null ? String(application.deliveryRadiusKm) : radiusDraft}
+                onChangeText={setRadiusDraft}
+                keyboardType="decimal-pad"
+                editable={!radiusBusy}
+              />
+            </View>
+            <AppButton
+              testID="restaurant-radius-save"
+              title={t('Save')}
+              variant="secondary"
+              size="sm"
+              fullWidth={false}
+              loading={radiusBusy}
+              onPress={() => setRadiusDialogOpen(true)}
+            />
+          </View>
+          {radiusError ? <ThemedText type="small" style={styles.errorText}>{radiusError}</ThemedText> : null}
+        </Card>
+
+        <Card testID="restaurant-menu">
+          <ThemedText type="heading">{t('Menu browser')}</ThemedText>
+          {menuBrowser.data ? (
+            menuBrowser.data.items.length === 0 ? (
+              <ThemedText type="small" themeColor="textSecondary">
+                {t('No menu items yet')}
+              </ThemedText>
+            ) : (
+              <View style={styles.menuList}>
+                {menuBrowser.data.categories.map((category) => (
+                  <View key={category.id} style={styles.menuCategory}>
+                    <ThemedText type="smallBold">{category.name}</ThemedText>
+                    {menuBrowser.data?.items.filter((item) => item.categoryId === category.id).map((item) => (
+                      <View key={item.id} style={styles.menuItem} testID={`restaurant-menu-item-${item.id.slice(0, 8)}`}>
+                        <View style={styles.menuItemStart}>
+                          <ThemedText type="small" numberOfLines={1} style={styles.menuItemName}>{item.name}</ThemedText>
+                          <ThemedText type="small" themeColor="textSecondary">{item.price} {t('TRY')}</ThemedText>
+                        </View>
+                        <AppButton
+                          testID={`restaurant-menu-toggle-${item.id.slice(0, 8)}`}
+                          title={item.available ? t('Mark sold out') : t('Make available')}
+                          variant={item.available ? 'secondary' : 'primary'}
+                          size="xs"
+                          fullWidth={false}
+                          loading={menuBusy}
+                          onPress={() => setAvailabilityTarget({ id: item.id, name: item.name, next: !item.available })}
+                        />
+                      </View>
+                    ))}
+                  </View>
+                ))}
+              </View>
+            )
+          ) : (
+            <ThemedText type="small" themeColor="textSecondary">{t('Loading…')}</ThemedText>
+          )}
+        </Card>
+
         <Card>
           <ThemedText type="heading">{t('Last review')}</ThemedText>
           {application.lastReview ? (
@@ -300,6 +420,52 @@ export default function RestaurantDetailScreen() {
         testID="restaurant-reactivate-dialog"
       />
       <ReasonDialog
+        visible={radiusDialogOpen}
+        title={t('Change the delivery radius?')}
+        message={t('The new radius applies to customer searches at once.')}
+        fieldLabel={t('Reason (for the audit log)')}
+        confirmLabel={t('Save')}
+        onConfirm={(reason) => {
+          setRadiusDialogOpen(false);
+          const trimmed = radiusDraft.trim();
+          const km = trimmed === '' ? null : parseFloat(trimmed);
+          if (km !== null && (isNaN(km) || km < 0.01 || km > 50)) {
+            setRadiusError(t('The radius must be between 0.01 and 50 km.'));
+            return;
+          }
+          setRadiusBusy(true);
+          setRadiusError(null);
+          setRestaurantDeliveryRadius(restaurant.id, km, reason)
+            .then(() => {
+              setRadiusDraft(trimmed === '' ? '' : String(km));
+              return resource.revalidate();
+            })
+            .catch((caught: unknown) => setRadiusError(caught instanceof Error ? caught.message : t('Something went wrong. Please try again.')))
+            .finally(() => setRadiusBusy(false));
+        }}
+        onCancel={() => setRadiusDialogOpen(false)}
+        testID="restaurant-radius-dialog"
+      />
+      <ReasonDialog
+        visible={availabilityTarget !== null}
+        title={availabilityTarget?.next ? t('Make this item available?') : t('Mark this item sold out?')}
+        message={availabilityTarget ? t('{name}: the change applies to the customer menu at once.', { name: availabilityTarget.name }) : ''}
+        fieldLabel={t('Reason (for the audit log)')}
+        confirmLabel={availabilityTarget?.next ? t('Make available') : t('Mark sold out')}
+        onConfirm={(reason) => {
+          const target = availabilityTarget;
+          setAvailabilityTarget(null);
+          if (!target) return;
+          setMenuBusy(true);
+          setMenuItemAvailability(target.id, target.next, reason)
+            .then(() => menuBrowser.revalidate())
+            .catch((caught: unknown) => setActionError(caught instanceof Error ? caught.message : t('Something went wrong. Please try again.')))
+            .finally(() => setMenuBusy(false));
+        }}
+        onCancel={() => setAvailabilityTarget(null)}
+        testID="restaurant-menu-dialog"
+      />
+      <ReasonDialog
         visible={revealing}
         title={t('Reveal phone')}
         message={t('Why do you need this phone number?')}
@@ -383,6 +549,19 @@ const styles = StyleSheet.create({
     gap: 2,
     minWidth: 90,
   },
+  statsTable: { gap: Spacing.one, marginTop: Spacing.two },
+  statsHead: { flexDirection: 'row', gap: Spacing.one },
+  statsRow: { flexDirection: 'row', gap: Spacing.one },
+  colDate: { flex: 2 },
+  colNum: { flex: 1, textAlign: 'right' },
+  prepRow: { marginTop: Spacing.two },
+  radiusRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, marginTop: Spacing.two },
+  radiusInput: { flex: 1 },
+  menuList: { gap: Spacing.three, marginTop: Spacing.two },
+  menuCategory: { gap: Spacing.one },
+  menuItem: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.two },
+  menuItemStart: { flexDirection: 'column', flexShrink: 1 },
+  menuItemName: { maxWidth: 200 },
   reviews: {
     gap: Spacing.two,
     marginTop: Spacing.two,

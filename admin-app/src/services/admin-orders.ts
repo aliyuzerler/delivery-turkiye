@@ -1,4 +1,4 @@
-import { adminGet, adminPost, type AdminQuery, type Paginated, toQueryString } from '@/services/admin-api';
+import { adminGet, adminPost, adminPatch, type AdminQuery, type Paginated, toQueryString } from '@/services/admin-api';
 
 /** One order in the staff list (delivery-plus #212): the order-service's Order entity. */
 export type AdminOrderItem = {
@@ -81,4 +81,26 @@ export function redeliverOrder(id: string, reason: string): Promise<{ orderId: s
 
 export function addOrderNote(id: string, note: string): Promise<{ orderId: string; status: string; acted: boolean }> {
   return adminPost(`/api/admin/orders/${id}/notes`, { note });
+}
+
+/** One Istanbul day of a restaurant's 7-day stats (#307). Revenue is order-day based. */
+export type RestaurantStatsDay = {
+  date: string;
+  orders: number;
+  delivered: number;
+  cancelled: number;
+  revenue: string;
+};
+
+export type RestaurantStats = {
+  restaurantId: string;
+  windowDays: 7;
+  currency: 'TRY';
+  days: RestaurantStatsDay[];
+  avgPrepSeconds: number | null;
+};
+
+/** #307: one restaurant's 7-day stats for the staff detail view. */
+export function getRestaurantStats(restaurantId: string): Promise<RestaurantStats> {
+  return adminGet(`/api/admin/orders/restaurant-stats/${restaurantId}`);
 }

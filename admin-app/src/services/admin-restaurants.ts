@@ -1,4 +1,4 @@
-import { adminGet, adminPost, type AdminQuery, type Paginated, toQueryString } from '@/services/admin-api';
+import { adminGet, adminPatch, adminPost, type AdminQuery, type Paginated, toQueryString } from '@/services/admin-api';
 
 /** One restaurant in the staff lists and the review queue (delivery-plus #214). */
 export type StaffRestaurantRow = {
@@ -122,4 +122,13 @@ export function reactivateRestaurant(id: string, reason: string): Promise<Restau
 /** Reveals the masked contact phone; every read is audited as pii.reveal (#317). */
 export function revealRestaurantPhone(id: string, reason: string): Promise<RevealedField> {
   return adminPost<RevealedField>(`/api/admin/restaurants/${id}/reveal`, { reason });
+}
+
+/** #307: staff sets (0.01–50 km) or clears (null) the delivery radius; always with a reason. */
+export function setRestaurantDeliveryRadius(
+  id: string,
+  deliveryRadiusKm: number | null,
+  reason: string,
+): Promise<{ restaurantId: string; deliveryRadiusKm: number | null }> {
+  return adminPatch(`/api/admin/restaurants/${id}/delivery-radius`, { deliveryRadiusKm, reason });
 }

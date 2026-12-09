@@ -1,4 +1,4 @@
-import { apiDelete, apiGet, apiPost } from '@/services/api';
+import { apiDelete, apiGet, apiPatch, apiPost } from '@/services/api';
 
 /** Every admin list endpoint paginates the same way (#214). */
 export type Paginated<T> = {
@@ -30,6 +30,10 @@ export async function adminGet<T>(path: string): Promise<T> {
 
 export async function adminPost<T>(path: string, body: unknown): Promise<T> {
   return apiPost<T>(path, body, true);
+}
+
+export async function adminPatch<T>(path: string, body: unknown): Promise<T> {
+  return apiPatch<T>(path, body, true);
 }
 
 export async function adminDelete<T = void>(path: string): Promise<T> {
