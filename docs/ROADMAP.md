@@ -42,13 +42,15 @@ Aynı UI kit'i restoran uygulamasından devralır; admin API sözleşmesi `backe
 
 ## Faz 2 — Ödeme altyapısı: simülatörden iyzipico'ya (devam ediyor)
 
-> **Faz 2.1+2.2+2.3 tamamlandı** — `turkey-launch` işlemeleri `3e559e9` + `af473f0`:
+> **Faz 2 tamamlandı** — `turkey-launch` işlemeleri `3e559e9` + `af473f0` + `75b1d07`:
 > PaymentProvider portu (charge/3DS/iade/webhook) + SimulatedPaymentProvider (test profiline)
 > + IyzipicoProvider (IYZWSv2 imzası, pazaryeri kalemleri, X-IYZ-SIGNATURE-V3) + 3DS müşteri
 > akışı (`/payments/:id/3ds/initialize` → banka dönüşü `callback`) + webhook ucu (imza doğrulamalı,
 > idempotent `payment_webhook_events`) + kullanıcı-servisinde alıcı iç ucu ve profil `city`.
-> Duman testi 6 adıma çıktı (3DS uçtan uca), platform e2e'si geçti. Kalan: 2.4 alt işyeri
-> (restoran) iyzipico kayıtları + canlı PSP anahtarlarıyla gerçek ortam testi.
+> + alt işyeri kayıtları (`PUT /restaurants/:id/payout-profile` → PSP onboarding → ACTIVE;
+> ödeme kalemlerinde subMerchantKey + komisyon sonrası pay, sent bazlı). Duman testi 7 adıma
+> çıktı (onboarding → yerleşimli 3DS ödemesi), platform e2e'si geçti. Kalan: canlı PSP
+> anahtarlarıyla gerçek ortam testi (production.md dağıtım listesi).
 
 Upstream yol haritasındaki #223 (PaymentProvider portu) + #224 (gerçek sağlayıcı) Türkiye'ye
 uyarlanır; ayrıntılı tasarım: [`DECISIONS.md`](./DECISIONS.md) Ödeme bölümü.
