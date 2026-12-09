@@ -229,6 +229,27 @@ export const appTurkish: Readonly<Record<string, string>> = {
   'Notes stay internal: only staff sees them, on the order timeline.':
     'Notlar içte kalır: yalnız personel görür, sipariş zaman çizelgesinde.',
   Refunded: 'İade edildi',
+  // Operations board (#218)
+  Operations: 'Operasyonlar',
+  'Waiting dispatch': 'Dağıtım bekliyor',
+  'On the road': 'Yolda',
+  'Stuck in kitchen': 'Mutfakta takılan',
+  'Online couriers': 'Çevrimiçi kuryeler',
+  'Nothing waiting: every delivery has a courier': 'Bekleyen yok: her teslimatın kuryesi var',
+  'No deliveries on the road': 'Yolda teslimat yok',
+  'No kitchen order has aged out': 'Eşiği aşan mutfak siparişi yok',
+  'No courier is online': 'Çevrimiçi kurye yok',
+  Stuck: 'Takıldı',
+  'Not picked up': 'Alınmadı',
+  Cooking: 'Pişiyor',
+  Ready: 'Hazır',
+  'Live positions': 'Canlı konumlar',
+  'No courier position reported yet': 'Henüz kurye konumu bildirilmedi',
+  'Relative positions of couriers on the road; refreshes every 10 s.':
+    'Yoldaki kuryelerin göreli konumları; 10 saniyede bir yenilenir.',
+  '{n} min': '{n} dk',
+  '{n} min on the order': '{n} dk siparişte',
+  '{n} min in the kitchen': '{n} dk mutfakta',
   'Loading…': 'Yükleniyor…',
 
   // People
