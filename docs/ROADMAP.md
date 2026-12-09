@@ -111,11 +111,23 @@ Upstream Production 4 API'leri backend'e eklendikçe panele bağlanır (backend 
 
 ## Faz 4 — Uygulamaların Türkçeleştirilmesi
 
-`customer-app`, `driver-app`, `restaurant-app` her biri için: i18n çekirdeğine `tr` yerel ayarı
-(admin-app'teki gibi; çekirdek `src/i18n/core.ts` ar/en yerine tr/en), dil değiştiricide Türkçe,
-para birimi biçimleme (₺), telefon/adres kalıpları, Readex Pro'ya Türkçe glif kontrolü (Latince
-kümede sorun yok). Restoran uygulaması aynı zamanda `commercialRegistrationNumber`/`taxCardNumber`
-form etiketlerini Türkçe mevzuata göre günceller.
+Her uygulama kendi upstream deposundan fork'lanır ve kendi `turkey-launch` dalında ilerler: i18n
+çekirdeğine `tr` yerel ayarı (çekirdek `src/i18n/core.ts` ar/en yerine tr/en), dil değiştiricide
+Türkçe, para birimi biçimleme (₺), telefon kalıpları (+90), Readex Pro'ya Türkçe glif kontrolü
+(Latince kümede sorun yok).
+
+1. ~~**customer-app**~~ ✅ Faz 4.1 — fork `aliyuzerler/delivery-plus-customer-app`, dal
+   `turkey-launch`, işleme `0f4e4ac`: çekirdek tr/en (Türkçe 2 formlu çoğul, ar'ın 6 CLDR formu
+   yerine; tr-TR Intl; LTR — yeniden başlatma isteyen RTL mantığı kaldırıldı; İngilizce olmayan
+   cihaz Türkçe başlar), uygulama + kit dizeleri Türkçe (kapsam testi her `t()`/`tn()` için Türkçe
+   girdi ve yer tutucu eşleşmesi istiyor), TRY/₺ (`19,98 ₺` tr, `₺19.98` en), +90 telefon
+   (backend'in `normalizeTurkishMobile` kural tablosunun kopyası; `+90 532 123 45 67` gruplama),
+   `orders.ts`'te EGP kalmış → TRY, Readex Pro'nun 6 ağırlığında tüm Türkçe glifler fontTools ile
+   doğrulandı (ek font gerekmez), UI kit manifest'i yeniden üretildi (57 dosya, `kit:check` yeşil).
+   273/273 test.
+2. **driver-app** — aynı çekirdek + kurye dizeleri.
+3. **restaurant-app** — aynı çekirdek + restoran dizeleri; `commercialRegistrationNumber`/
+   `taxCardNumber` form etiketleri Türkçe mevzuata göre (VKN / ticaret sicil no).
 
 ## Faz 5 — Pazaryeri açıkları
 
