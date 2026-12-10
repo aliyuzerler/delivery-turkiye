@@ -109,3 +109,31 @@ Sahibi API: `GET/PUT /api/restaurants/:id/working-hours` (PUT haftanın tamamın
 order-service kapanışta `409 RestaurantClosed` verir, internal `GET /internal/restaurants/:id/open`
 (HMAC) quote/order/listeyi aynı kurala bağlar. Zaman dilimi: platform tek iş saat dilimi kullanır
 (İstanbul) — restoran bazlı dilim yok; Türkiye içi tek dilim varsayımı DECISIONS 004 ile tutarlı.
+
+## 008 — Pazaryeri komisyon modeli (Faz 5.4)
+
+**Karar:** Komisyon oranı restoran başına yönetilir: `restaurants.commissionRate` (real,
+0–0.25 CHECK; NULL = platform varsayılanı `PAYMENT_COMMISSION_RATE`, bugün %10). Personel
+`PATCH /admin/restaurants/:id/commission-rate` ile ayarlar/kaldırır (ops.act, gerekçeli,
+denetimli — delivery-radius deseni). Sahibi oranı görmez; oran platform-taraflı bir
+pazarlık sonucudur.
+
+**Snapshot zinciri (oran değişikliği hiçbir zaman geçmişi yeniden yazmaz):**
+1. payment-service 3DS başlatırken **etkin oranı** okur (restoran override'ı >
+   varsayılan; internal `GET /internal/restaurants/:id/commission-rate`, SYSTEM token,
+   fail-closed) ve `payments.commissionRate` + `payments.subMerchantPrice` olarak dondurur
+   (migration 009; ilk yazma kazanır — tekrar fiyatlamaz).
+2. `payment.completed` olayı snapshot'ı taşır (opsiyonel alanlar; eski olaylar taşımaz).
+3. order-service COMPLETED aboneliğinde `orders.commissionRate/commissionAmount` yazar
+   (migration 011; COALESCE ile ilk yazma kazanır). commission-daily artık gerçek komisyonu
+   toplar (`COALESCE(commissionAmount, platformFeeShare)` — 5.4 öncesi satırlar teslimat
+   ücreti payına geri düşer).
+
+**Görünürlük:** admin-app restoran detayında komisyon kartı (%0–25, gerekçe dialog'u);
+restaurant-app mutfak panosunda "Bugün net" KPI'sı (todaySummary: commission + netRevenue;
+5.4 öncesi ödemelerde 0.00). Sahibi oranı görmez ama net cirosunu görür.
+
+**Bilinçli dışlananlar:** restoran bazlı zaman dilimi/oran takvimi (pilot gereksizi);
+sahibine oran gösterimi (pazarlık sızıntısı riski); iyzico sub-merchant ücret kalemlerinin
+platform komisyonundan ayrı modellenmesi (PSP faturası maliyet kalemi — DECISIONS 009'a
+ertelenir).

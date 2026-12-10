@@ -157,8 +157,12 @@ Upstream'de olmayan ama pazaryeri için gerekenler (kendi issue'larımız):
    rozeti; tasarım DECISIONS 007.
 3. ~~Menü düzenleme arayüzü (restaurant-app eksikliği)~~ ✅ Faz 4.3'te zaten tamamlandı
    (fiyat/ürün/fotoğraf yönetimi restaurant-app'te var) — bu madde bayattı.
-4. Komisyon/pazaryer ücreti modeli (#145'te fee-split altyapısı var: platform/kürü/paylaşımı) —
-   pazaryeri ciro modeli buna bağlanır.
+4. ~~Komisyon/pazaryer ücreti modeli (#145'te fee-split altyapısı var: platform/kürü/paylaşımı) —
+   pazaryeri ciro modeli buna bağlanır.~~
+   ✅ Faz 5.4 — restoran bazlı commissionRate (migration 012) + denetimli admin PATCH +
+   internal oran okuma + payment/order snapshot zinciri (migration 009/011) + commission-daily
+   gerçek komisyona döndü + admin-app komisyon kartı + restaurant-app "Bugün net" KPI'sı;
+   tasarım DECISIONS 008.
 5. Push bildirimleri (#229 upstream planında) — Türkiye'de mobil pazaryeri için kritik.
 
 ## Riskler
