@@ -125,7 +125,13 @@ Türkçe, para birimi biçimleme (₺), telefon kalıpları (+90), Readex Pro'ya
    `orders.ts`'te EGP kalmış → TRY, Readex Pro'nun 6 ağırlığında tüm Türkçe glifler fontTools ile
    doğrulandı (ek font gerekmez), UI kit manifest'i yeniden üretildi (57 dosya, `kit:check` yeşil).
    273/273 test.
-2. **driver-app** — aynı çekirdek + kurye dizeleri.
+2. ~~**driver-app**~~ ✅ Faz 4.2 — fork `aliyuzerler/delivery-plus-driver-app`, dal
+   `turkey-launch` (taban upstream `dev` 19163c2), işleme `ad4e84c`: customer-app'le aynı
+   çekirdek/kıt değişiklikleri (16 paylaşılan kit dosyası iki uygulamada bayt-aynı çıkınca
+   yama doğrudan taşındı), kurye dizeleri Türkçe (iş akışı, başvuru, cüzdan), TRY/₺, +90,
+   ayrıca driver-app'e özgü: ulusal kimlik 14 haneli Mısır kimliğinden **11 haneli TCKN**'ye
+   taşındı (backend'in `isValidTurkishNationalId` checksum algoritması birebir), `cairoToday`
+   → `istanbulToday` (Europe/Istanbul). 175/175 test, tsc temiz, kit:check yeşil (57 dosya).
 3. **restaurant-app** — aynı çekirdek + restoran dizeleri; `commercialRegistrationNumber`/
    `taxCardNumber` form etiketleri Türkçe mevzuata göre (VKN / ticaret sicil no).
 
