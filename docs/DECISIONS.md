@@ -94,3 +94,18 @@ boş liste = yarıçapa dönüş). Fiyat tutarlılığı: quote, order ve public
 /internal/zones/at-point` (HMAC imzalı, yalnız servisler) üzerinden okur — quote ile sipariş
 asla ayrışamaz. Uygulamalarda: admin-app Bölgeler modülü (Faz 5.1), customer-app kart etiketi
 ("{fee} TRY teslimat ücretiyle") + quote'a teslim noktası.
+
+## 007 — Çalışma saatleri modeli (Faz 5.2)
+
+**Karar:** Haftalık çalışma saatleri restoran başına, gün başına tek satır (`restaurant_working_hours`,
+migration 011): gün (0=Pzt…6=Paz), `opens`/`closes` "HH:mm" **İstanbul duvar saatiyle** (DECISIONS 004;
+Türkiye 2016'dan beri DST yok → UTC+3 sabit), `isOpen` bayrağı. `closes < opens` = gece vardiyası
+(ertesi güne sarkar); `opens == closes` = 24 saat. Tüm hafta kapalı gönderilebilir ("hiç açılmaz").
+Sahibi API: `GET/PUT /api/restaurants/:id/working-hours` (PUT haftanın tamamını değiştirir, 7 satır).
+
+**Açıklık kuralı:** saatler tanımlıysa saat kazanır; tanımsızsa mevcut status bayrağı (OPEN/BUSY/CLOSED,
+#286) tek başına karar verir (geriye dönük uyumluluk — eski klon/karşı taraf bozulmaz). Kural
+`shared isOpenNow`'da tek yerde uygulanır (12 birim testi); public liste/detay `isOpenNow` döner,
+order-service kapanışta `409 RestaurantClosed` verir, internal `GET /internal/restaurants/:id/open`
+(HMAC) quote/order/listeyi aynı kurala bağlar. Zaman dilimi: platform tek iş saat dilimi kullanır
+(İstanbul) — restoran bazlı dilim yok; Türkiye içi tek dilim varsayımı DECISIONS 004 ile tutarlı.

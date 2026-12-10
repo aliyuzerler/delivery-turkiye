@@ -151,7 +151,10 @@ Upstream'de olmayan ama pazaryeri için gerekenler (kendi issue'larımız):
 1. ~~Teslimat bölgeleri (M2 #209 sadece yarıçap): bölge bazlı görünürlük + bölge bazlı teslimat ücreti.~~
    ✅ Faz 5.1 — backend (zone CRUD + atama + bölge ücretli quote/order + `/internal/zones/at-point`),
    admin-app Bölgeler modülü, customer-app ücret gösterimi; tasarım DECISIONS 006.
-2. Restoran çalışma saatleri (restaurant-app'te bile yok).
+2. ~~Restoran çalışma saatleri (restaurant-app'te bile yok).~~
+   ✅ Faz 5.2 — shared isOpenNow (İstanbul saati) + owner GET/PUT /restaurants/:id/working-hours +
+   internal :id/open + order kapısı (409 RestaurantClosed) + restaurant-app editörü + customer-app
+   rozeti; tasarım DECISIONS 007.
 3. ~~Menü düzenleme arayüzü (restaurant-app eksikliği)~~ ✅ Faz 4.3'te zaten tamamlandı
    (fiyat/ürün/fotoğraf yönetimi restaurant-app'te var) — bu madde bayattı.
 4. Komisyon/pazaryer ücreti modeli (#145'te fee-split altyapısı var: platform/kürü/paylaşımı) —
