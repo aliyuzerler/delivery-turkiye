@@ -21,6 +21,7 @@ import {
   reactivateRestaurant,
   revealRestaurantPhone,
   reviewRestaurant,
+  setRestaurantCommissionRate,
   setRestaurantDeliveryRadius,
   suspendRestaurant,
   undoRestaurantReview,
@@ -61,6 +62,11 @@ export default function RestaurantDetailScreen() {
   const [availabilityTarget, setAvailabilityTarget] = useState<{ id: string; name: string; next: boolean } | null>(null);
   const [menuBusy, setMenuBusy] = useState(false);
   const [radiusDialogOpen, setRadiusDialogOpen] = useState(false);
+  // Faz 5.4: the commission-rate lever, mirroring the radius one.
+  const [commissionDraft, setCommissionDraft] = useState<string>('');
+  const [commissionBusy, setCommissionBusy] = useState(false);
+  const [commissionError, setCommissionError] = useState<string | null>(null);
+  const [commissionDialogOpen, setCommissionDialogOpen] = useState(false);
 
   if (resource.isLoading) {
     return (
@@ -296,6 +302,38 @@ export default function RestaurantDetailScreen() {
           {radiusError ? <ThemedText type="small" style={styles.errorText}>{radiusError}</ThemedText> : null}
         </Card>
 
+        <Card testID="restaurant-commission">
+          <ThemedText type="heading">{t('Commission rate')}</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            {t('0–25 % of the payment; leave empty for the platform default (10 %). Applies to the next charge; existing orders keep their snapshot.')}
+          </ThemedText>
+          <View style={styles.radiusRow}>
+            <View style={styles.radiusInput}>
+              <FormTextInput
+                testID="restaurant-commission-input"
+                label={t('Rate (%)')}
+                value={commissionDraft === '' && restaurant.commissionRate != null ? String(restaurant.commissionRate * 100) : commissionDraft}
+                onChangeText={setCommissionDraft}
+                keyboardType="decimal-pad"
+                editable={!commissionBusy}
+              />
+            </View>
+            <AppButton
+              testID="restaurant-commission-save"
+              title={t('Save')}
+              variant="secondary"
+              size="sm"
+              fullWidth={false}
+              loading={commissionBusy}
+              onPress={() => setCommissionDialogOpen(true)}
+            />
+          </View>
+          {restaurant.commissionRate == null ? (
+            <ThemedText type="small" themeColor="textSecondary">{t('Currently on the platform default.')}</ThemedText>
+          ) : null}
+          {commissionError ? <ThemedText type="small" style={styles.errorText}>{commissionError}</ThemedText> : null}
+        </Card>
+
         <Card testID="restaurant-zones">
           <ThemedText type="heading">{t('Delivery zones')}</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
@@ -508,6 +546,34 @@ export default function RestaurantDetailScreen() {
         }}
         onCancel={() => setReactivating(false)}
         testID="restaurant-reactivate-dialog"
+      />
+      <ReasonDialog
+        visible={commissionDialogOpen}
+        title={t('Change the commission rate?')}
+        message={t('The new rate applies to the next charge; existing orders keep their snapshot.')}
+        fieldLabel={t('Reason (for the audit log)')}
+        confirmLabel={t('Save')}
+        onConfirm={(reason) => {
+          setCommissionDialogOpen(false);
+          const trimmed = commissionDraft.trim();
+          const percent = trimmed === '' ? null : parseFloat(trimmed);
+          const rate = percent === null ? null : percent / 100;
+          if (rate !== null && (isNaN(rate) || rate < 0 || rate > 0.25)) {
+            setCommissionError(t('The rate must be between 0 and 25 %.'));
+            return;
+          }
+          setCommissionBusy(true);
+          setCommissionError(null);
+          setRestaurantCommissionRate(restaurant.id, rate, reason)
+            .then(() => {
+              setCommissionDraft(trimmed === '' ? '' : String(percent));
+              return resource.revalidate();
+            })
+            .catch((caught: unknown) => setCommissionError(caught instanceof Error ? caught.message : t('Something went wrong. Please try again.')))
+            .finally(() => setCommissionBusy(false));
+        }}
+        onCancel={() => setCommissionDialogOpen(false)}
+        testID="restaurant-commission-dialog"
       />
       <ReasonDialog
         visible={radiusDialogOpen}

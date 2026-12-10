@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { getRestaurantStats } from './admin-orders';
-import { setRestaurantDeliveryRadius } from './admin-restaurants';
+import { setRestaurantCommissionRate, setRestaurantDeliveryRadius } from './admin-restaurants';
 import { adminGet, adminPatch } from '@/services/admin-api';
 
 vi.mock('@/services/admin-api', () => ({
@@ -32,5 +32,18 @@ describe('restaurant management clients (#307)', () => {
       deliveryRadiusKm: null,
       reason: 'varsayılana dön',
     });
+  });
+});
+
+/** Faz 5.4: the commission-rate client mirrors the radius one — body carries the value and the reason. */
+describe('setRestaurantCommissionRate', () => {
+  it('sets the rate as a fraction', async () => {
+    await setRestaurantCommissionRate('r1', 0.12, 'sözleşme yenilemesi');
+    expect(adminPatch).toHaveBeenCalledWith('/api/admin/restaurants/r1/commission-rate', { commissionRate: 0.12, reason: 'sözleşme yenilemesi' });
+  });
+
+  it('clears the rate back to the platform default with null', async () => {
+    await setRestaurantCommissionRate('r1', null, 'varsayılana dön');
+    expect(adminPatch).toHaveBeenCalledWith('/api/admin/restaurants/r1/commission-rate', { commissionRate: null, reason: 'varsayılana dön' });
   });
 });

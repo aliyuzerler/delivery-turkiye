@@ -232,6 +232,17 @@ export const appTurkish: Readonly<Record<string, string>> = {
   // Operations board (#218)
   Operations: 'Operasyonlar',
 
+  // Faz 5.4: komisyon oranı (admin)
+  'Commission rate': 'Komisyon oranı',
+  '0–25 % of the payment; leave empty for the platform default (10 %). Applies to the next charge; existing orders keep their snapshot.':
+    'Ödemenin %0–25’i; boş bırakınca platform varsayılanı (%10) uygulanır. Yeni oran bir sonraki tahsilata geçerli olur; eski siparişler kendi anlık görüntüsünü korur.',
+  'Rate (%)': 'Oran (%)',
+  'Currently on the platform default.': 'Şu an platform varsayılanında.',
+  'Change the commission rate?': 'Komisyon oranı değiştirilsin mi?',
+  'The new rate applies to the next charge; existing orders keep their snapshot.':
+    'Yeni oran bir sonraki tahsilata uygulanır; eski siparişler kendi anlık görüntüsünü korur.',
+  'The rate must be between 0 and 25 %.': 'Oran %0 ile %25 arasında olmalı.',
+
   // Faz 5.1: teslimat bölgeleri
   Zones: 'Bölgeler',
   '{n} km': '{n} km',

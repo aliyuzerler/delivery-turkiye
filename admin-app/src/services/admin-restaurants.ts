@@ -12,6 +12,8 @@ export type StaffRestaurantRow = {
   latitude: number | null;
   longitude: number | null;
   deliveryRadiusKm: string | null;
+  /** Faz 5.4: the restaurant's own commission rate as a fraction; null = the platform default. */
+  commissionRate: number | null;
   contactPhone: string | null;
   submittedAt: string | null;
   approvedAt: string | null;
@@ -122,6 +124,19 @@ export function reactivateRestaurant(id: string, reason: string): Promise<Restau
 /** Reveals the masked contact phone; every read is audited as pii.reveal (#317). */
 export function revealRestaurantPhone(id: string, reason: string): Promise<RevealedField> {
   return adminPost<RevealedField>(`/api/admin/restaurants/${id}/reveal`, { reason });
+}
+
+/**
+ * Faz 5.4: staff sets (0–0.25, i.e. 0 %–25 %) or clears (null = the platform default) the
+ * restaurant's marketplace commission rate; always with a reason. The rate applies to the
+ * next charge and is frozen there — existing orders keep their snapshot.
+ */
+export function setRestaurantCommissionRate(
+  id: string,
+  commissionRate: number | null,
+  reason: string,
+): Promise<{ restaurantId: string; commissionRate: number | null }> {
+  return adminPatch(`/api/admin/restaurants/${id}/commission-rate`, { commissionRate, reason });
 }
 
 /** #307: staff sets (0.01–50 km) or clears (null) the delivery radius; always with a reason. */
