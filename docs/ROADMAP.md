@@ -132,8 +132,17 @@ Türkçe, para birimi biçimleme (₺), telefon kalıpları (+90), Readex Pro'ya
    ayrıca driver-app'e özgü: ulusal kimlik 14 haneli Mısır kimliğinden **11 haneli TCKN**'ye
    taşındı (backend'in `isValidTurkishNationalId` checksum algoritması birebir), `cairoToday`
    → `istanbulToday` (Europe/Istanbul). 175/175 test, tsc temiz, kit:check yeşil (57 dosya).
-3. **restaurant-app** — aynı çekirdek + restoran dizeleri; `commercialRegistrationNumber`/
-   `taxCardNumber` form etiketleri Türkçe mevzuata göre (VKN / ticaret sicil no).
+3. ~~**restaurant-app**~~ ✅ Faz 4.3 — fork `aliyuzerler/delivery-plus-restaurant-app`, dal
+   `turkey-launch` (taban upstream `dev` d9c6067), işleme `b38b342`: customer/driver-app'le aynı
+   çekirdek/kıt değişiklikleri (16 paylaşılan kit dosyası yine bayt-aynı çıktı, yama doğrudan
+   taşındı), restoran dizeleri Türkçe (sipariş panosu, menü düzenleyici, kurulum sihirbazı).
+   Backend migration 008'in alan adlarını izledi: `commercialRegistrationNumber`/`taxCardNumber`
+   → **`tradeRegistryNumber`/`vkn`**; doğrulama restaurant-service DTO'suyla birebir (vkn 10 hane
+   VKN ya da münferit TCKN 11 hane; sicil no rakamla başlar, rakam/boşluk/tire, 4–20). Etiketler
+   Türkçe mevzuat dili: ticaret sicil numarası, vergi kimlik numarası (VKN). Fiyatlar TRY
+   (`Price (TRY)`, `TodaySummary.currency 'TRY'`, tr-TR gruplama "100.000 ₺"), telefonlar +90,
+   harita merkezi Kahire yerine İstanbul, test verileri İstanbul Mutfağı A.Ş. / +905321234567.
+   152/152 test, tsc temiz, Readex Pro 6/6 glif, kit:check yeşil (57 dosya).
 
 ## Faz 5 — Pazaryeri açıkları
 
