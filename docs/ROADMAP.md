@@ -163,7 +163,11 @@ Upstream'de olmayan ama pazaryeri için gerekenler (kendi issue'larımız):
    internal oran okuma + payment/order snapshot zinciri (migration 009/011) + commission-daily
    gerçek komisyona döndü + admin-app komisyon kartı + restaurant-app "Bugün net" KPI'sı;
    tasarım DECISIONS 008.
-5. Push bildirimleri (#229 upstream planında) — Türkiye'de mobil pazaryeri için kritik.
+5. ~~Push bildirimleri (#229 upstream planında) — Türkiye'de mobil pazaryeri için kritik.~~
+   ✅ Faz 5.5 — device_tokens + PushProvider portu (Expo/simulator, #223 deseni) +
+   POST/DELETE /notifications/devices + createNotification sonrası best-effort push +
+   order.created → sahibine 'Yeni Sipariş' (internal :id/owner, HMAC) + her iki mobil uygulamada
+   izin/kayıt/çıkış ömrü ve tıklama yönlendirmesi; tasarım DECISIONS 009.
 
 ## Riskler
 

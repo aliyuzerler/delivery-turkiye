@@ -137,3 +137,26 @@ restaurant-app mutfak panosunda "Bugün net" KPI'sı (todaySummary: commission +
 sahibine oran gösterimi (pazarlık sızıntısı riski); iyzico sub-merchant ücret kalemlerinin
 platform komisyonundan ayrı modellenmesi (PSP faturası maliyet kalemi — DECISIONS 009'a
 ertelenir).
+
+## 009 — Push bildirimleri (Faz 5.5, #229)
+
+**Karar:** Bildirim iki kanallı: uygulama içi satır (mevcut `notifications` tablosu) + en iyi
+çaba push. Push, Expo push servisi üzerinden gider; kanal bir PORT'tur (#223 PaymentProvider
+deseni): `PUSH_PROVIDER=expo|simulator` (varsayılan simulator — canlıda Expo projesinin
+kimlikleri oturunca `expo`'ya geçilir).
+
+**Cihaz modeli:** `device_tokens` (userId, token UNIQUE, platform, lastSeenAt). Token tek bir
+kurulumu adlandırır — aynı cihazda yeni giriş, satırı yeni kullanıcıya taşır (upsert).
+`POST /notifications/devices` kaydeder (izin + token cihazdan; JWT'li), `DELETE` çıkışta
+siler. `DeviceNotRegistered` kararı (uygulama silindi) token'ı tembelce düşürür.
+
+**Dağıtım kuralı:** push, kayıtlı bildirimin SONRASI gelir (kayıt satırı esas kayıttır);
+başarısızlık olayı bozmaz. Uygulama içi kanal hiç değişmedi — push yalnızca teslim kanalıdır.
+
+**Yeni sipariş (pazaryerinde kritik):** `order.created` → restaurant-service internal HMAC
+`GET :id/owner` → sahibine NEW_ORDER ('Yeni Sipariş'). Sahip bulunamazsa (404/eski servis)
+push yok — asla tahmin yok. Diğer 7 bildirim türü otomatik push olur (aynı dağıtım noktası).
+
+**Bilinçli dışlananlar:** webhook/sunucu tarafı derin bağlantı zenginleştirmesi (pilot sonrası);
+kullanıcı başına bildirim tercihi matrisi (pilot öncesi: kanal herkese açık); APNs/FCM'e doğrudan
+gitmek (Expo push servisi yeterli — iki platform tek kanal).
