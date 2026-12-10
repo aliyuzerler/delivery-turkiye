@@ -6,6 +6,7 @@ import { ReasonDialog } from '@/components/reason-dialog';
 import { RestaurantBadges } from '@/components/status-meta';
 import { ThemedText } from '@/components/themed-text';
 import { AppButton } from '@/components/ui/app-button';
+import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Dialog } from '@/components/ui/dialog';
 import { ErrorState } from '@/components/ui/state-view';
@@ -24,6 +25,7 @@ import {
   suspendRestaurant,
   undoRestaurantReview,
 } from '@/services/admin-restaurants';
+import { getRestaurantZones, getZones, setRestaurantZones, type ZoneRow } from '@/services/admin-zones';
 import { getRestaurantMenu, setMenuItemAvailability } from '@/services/admin-menu';
 import { getRestaurantStats, type RestaurantStats } from '@/services/admin-orders';
 import { formatDateTime } from '@/utils/format';
@@ -52,6 +54,10 @@ export default function RestaurantDetailScreen() {
   const [radiusDraft, setRadiusDraft] = useState<string>('');
   const [radiusBusy, setRadiusBusy] = useState(false);
   const [radiusError, setRadiusError] = useState<string | null>(null);
+  // Faz 5.1: the restaurant's zone assignments; empty means the plain radius rule applies.
+  const [zonesBusy, setZonesBusy] = useState(false);
+  const [zoneError, setZoneError] = useState<string | null>(null);
+  const [zoneReason, setZoneReason] = useState('');
   const [availabilityTarget, setAvailabilityTarget] = useState<{ id: string; name: string; next: boolean } | null>(null);
   const [menuBusy, setMenuBusy] = useState(false);
   const [radiusDialogOpen, setRadiusDialogOpen] = useState(false);
@@ -79,6 +85,29 @@ export default function RestaurantDetailScreen() {
   }
 
   const { restaurant, application, menu, ordersToday } = detail;
+
+  // Faz 5.1: this restaurant's zones and the full zone list (assignment picker).
+  const zoneList = useResource(`restaurant-zones-${restaurant.id}`, () => getRestaurantZones(restaurant.id), { staleTimeMs: 30_000 });
+  const allZones = useResource('admin-zones', () => getZones(), { staleTimeMs: 30_000 });
+
+  async function reassign(zoneIds: string[]) {
+    if (zoneReason.trim().length < 3) {
+      setZoneError(t('A reason of at least 3 characters is required'));
+      return;
+    }
+    setZonesBusy(true);
+    setZoneError(null);
+    try {
+      await setRestaurantZones(restaurant.id, zoneIds, zoneReason.trim());
+      setZoneReason('');
+      await zoneList.revalidate();
+    } catch (caught) {
+      setZoneError(caught instanceof Error ? caught.message : t('Something went wrong. Please try again.'));
+    } finally {
+      setZonesBusy(false);
+    }
+  }
+
   const submitted = application.approvalStatus === 'SUBMITTED' && application.submittedAt;
 
   async function run(action: () => Promise<unknown>) {
@@ -265,6 +294,67 @@ export default function RestaurantDetailScreen() {
             />
           </View>
           {radiusError ? <ThemedText type="small" style={styles.errorText}>{radiusError}</ThemedText> : null}
+        </Card>
+
+        <Card testID="restaurant-zones">
+          <ThemedText type="heading">{t('Delivery zones')}</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            {t('A restaurant assigned to zones is visible only inside those zones; an empty list keeps the radius rule.')}
+          </ThemedText>
+          {zoneList.data === undefined ? (
+            <ThemedText type="small" themeColor="textSecondary">{t('Loading…')}</ThemedText>
+          ) : (
+            <View style={styles.menuList}>
+              {zoneList.data.map((zone) => (
+                <View key={zone.id} style={styles.menuItem}>
+                  <View style={styles.menuItemStart}>
+                    <Badge label={zone.name} tone="neutral" />
+                    <ThemedText type="small" themeColor="textSecondary">
+                      {t('{fee} TRY · {km} km', { fee: zone.deliveryFee, km: zone.radiusKm })}
+                    </ThemedText>
+                  </View>
+                  <AppButton
+                    testID={`restaurant-zone-remove-${zone.name}`}
+                    title={t('Remove')}
+                    variant="secondary"
+                    size="sm"
+                    fullWidth={false}
+                    disabled={zonesBusy}
+                    onPress={() => void reassign(zoneList.data!.filter((z) => z.id !== zone.id).map((z) => z.id))}
+                  />
+                </View>
+              ))}
+              {allZones.data
+                ?.filter((zone) => !zoneList.data!.some((assigned) => assigned.id === zone.id))
+                .map((zone) => (
+                  <View key={zone.id} style={styles.menuItem}>
+                    <View style={styles.menuItemStart}>
+                      <Badge label={zone.name} tone="brand" />
+                      <ThemedText type="small" themeColor="textSecondary">
+                        {t('{fee} TRY · {km} km', { fee: zone.deliveryFee, km: zone.radiusKm })}
+                      </ThemedText>
+                    </View>
+                    <AppButton
+                      testID={`restaurant-zone-add-${zone.name}`}
+                      title={t('Assign')}
+                      variant="secondary"
+                      size="sm"
+                      fullWidth={false}
+                      disabled={zonesBusy}
+                      onPress={() => void reassign([...zoneList.data!.map((z) => z.id), zone.id])}
+                    />
+                  </View>
+                ))}
+            </View>
+          )}
+          <FormTextInput
+            testID="restaurant-zone-reason"
+            label={t('Reason (audit log)')}
+            value={zoneReason}
+            onChangeText={setZoneReason}
+            editable={!zonesBusy}
+          />
+          {zoneError ? <ThemedText type="small" style={styles.errorText}>{zoneError}</ThemedText> : null}
         </Card>
 
         <Card testID="restaurant-menu">

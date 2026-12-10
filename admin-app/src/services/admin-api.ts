@@ -1,4 +1,4 @@
-import { apiDelete, apiGet, apiPatch, apiPost } from '@/services/api';
+import { apiDelete, apiGet, apiPatch, apiPost, apiPut } from '@/services/api';
 
 /** Every admin list endpoint paginates the same way (#214). */
 export type Paginated<T> = {
@@ -36,6 +36,12 @@ export async function adminPatch<T>(path: string, body: unknown): Promise<T> {
   return apiPatch<T>(path, body, true);
 }
 
-export async function adminDelete<T = void>(path: string): Promise<T> {
-  return apiDelete<T>(path, true);
+/** Faz 5.1: replaces a resource wholesale (e.g. a restaurant's zone assignments). */
+export async function adminPut<T>(path: string, body: unknown): Promise<T> {
+  return apiPut<T>(path, body, true);
+}
+
+export async function adminDelete<T = void>(path: string, body?: unknown): Promise<T> {
+  // Faz 5.1: staff DELETEs carry an audit reason in the body (ADR 002).
+  return apiDelete<T>(path, true, body);
 }

@@ -148,9 +148,12 @@ Türkçe, para birimi biçimleme (₺), telefon kalıpları (+90), Readex Pro'ya
 
 Upstream'de olmayan ama pazaryeri için gerekenler (kendi issue'larımız):
 
-1. Teslimat bölgeleri (M2 #209 sadece yarıçap): bölge bazlı görünürlük + bölge bazlı teslimat ücreti.
+1. ~~Teslimat bölgeleri (M2 #209 sadece yarıçap): bölge bazlı görünürlük + bölge bazlı teslimat ücreti.~~
+   ✅ Faz 5.1 — backend (zone CRUD + atama + bölge ücretli quote/order + `/internal/zones/at-point`),
+   admin-app Bölgeler modülü, customer-app ücret gösterimi; tasarım DECISIONS 006.
 2. Restoran çalışma saatleri (restaurant-app'te bile yok).
-3. Menü düzenleme arayüzü (restaurant-app eksikliği: fiyat/ürün/fotoğraf yönetimi).
+3. ~~Menü düzenleme arayüzü (restaurant-app eksikliği)~~ ✅ Faz 4.3'te zaten tamamlandı
+   (fiyat/ürün/fotoğraf yönetimi restaurant-app'te var) — bu madde bayattı.
 4. Komisyon/pazaryer ücreti modeli (#145'te fee-split altyapısı var: platform/kürü/paylaşımı) —
    pazaryeri ciro modeli buna bağlanır.
 5. Push bildirimleri (#229 upstream planında) — Türkiye'de mobil pazaryeri için kritik.

@@ -75,3 +75,22 @@ eklemek isteyenler için sözlük dosyası tek kaynak.
 
 **Neden:** Upstream'in AR/EN mimarisini bozmamak rebase kolaylığı sağlar; Türkçe tam kapsam
 testle güvence altında (admin-app'te uygulandı, diğer uygulamalar Faz 4).
+
+## 006 — Teslimat bölgeleri modeli (Faz 5.1)
+
+**Karar:** Bölge = daire (merkez enlem/boylam + 0.1–30 km yarıçap), kendi TRY teslimat ücretiyle
+(0–500 TRY). Restoran ≥1 bölgeye atanmışsa **yalnızca o bölgelerin içinde görünür ve teslim
+yapar** (bölge kuralı yarıçap kuralının yerini alır); atanmamış restoran mevcut yarıçap kuralında
+kalır. Ücret: sipariş anında müşterinin teslim noktasını örten **en yakın etkin bölge** çözülür,
+`deliveryFee` + `deliveryZoneId/Name/Fee` siparişe snapshot olarak yazılır; nokta hiçbir bölgede
+değilse platform sabit ücreti (DELIVERY_FEE) uygulanır. Kurye/platform payı bölge ücreti üzerinden
+aynı yüzdelerle bölünür. Bölge silinemez — önce atamalar temizlenir (409); duraklatma (isActive=false)
+görünürlüğü korur ama ücret katkısını kapatır.
+
+**Neden daire, poligon değil:** PostGIS yok; haversine altyapısı (SQL + shared) hazır ve test edilebilir.
+Yemeksepeti modelinin pratik karşılığı semt ölçeğinde dairedir. Admin API: `/api/admin/zones`
+CRUD (ops.read/ops.act, denetimli) + `PUT /api/admin/restaurants/:id/zones` (tümünü değiştir;
+boş liste = yarıçapa dönüş). Fiyat tutarlılığı: quote, order ve public liste aynı kuralı `GET
+/internal/zones/at-point` (HMAC imzalı, yalnız servisler) üzerinden okur — quote ile sipariş
+asla ayrışamaz. Uygulamalarda: admin-app Bölgeler modülü (Faz 5.1), customer-app kart etiketi
+("{fee} TRY teslimat ücretiyle") + quote'a teslim noktası.

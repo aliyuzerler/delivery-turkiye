@@ -265,6 +265,7 @@ export async function apiPut<T>(path: string, body: unknown, authRequired = fals
   }, authRequired);
 }
 
-export async function apiDelete<T = void>(path: string, authRequired = false): Promise<T> {
-  return request<T>(path, { method: 'DELETE' }, authRequired);
+export async function apiDelete<T = void>(path: string, authRequired = false, body?: unknown): Promise<T> {
+  // Faz 5.1: staff DELETEs carry an audit reason in the body (e.g. deleting a zone).
+  return request<T>(path, body === undefined ? { method: 'DELETE' } : { method: 'DELETE', body: JSON.stringify(body) }, authRequired);
 }
